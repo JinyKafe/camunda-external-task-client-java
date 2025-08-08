@@ -76,6 +76,9 @@ public class EngineClient {
     FetchAndLockRequestDto payload = new FetchAndLockRequestDto(workerId, maxTasks, asyncResponseTimeout, topics, usePriority);
     String resourceUrl = baseUrl + FETCH_AND_LOCK_RESOURCE_PATH;
     ExternalTask[] externalTasks = engineInteraction.postRequest(resourceUrl, payload, ExternalTaskImpl[].class);
+    if (externalTasks == null) {
+      return java.util.Collections.emptyList();
+    }
     return Arrays.asList(externalTasks);
   }
 
