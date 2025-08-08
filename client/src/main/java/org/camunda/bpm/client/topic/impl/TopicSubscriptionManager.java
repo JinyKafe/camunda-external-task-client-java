@@ -115,6 +115,9 @@ public class TopicSubscriptionManager implements Runnable {
       if (!isBackoffStrategyDisabled.get()) {
         runBackoffStrategy(externalTasks);
       }
+    } else {
+      // No subscriptions yet; wait until someone subscribes or stop is called
+      suspend();
     }
   }
 
@@ -227,6 +230,22 @@ public class TopicSubscriptionManager implements Runnable {
         LOG.exceptionWhileExecutingBackoffStrategyMethod(e);
       }
       finally {
+        ACQUISITION_MONITOR.unlock();
+      }
+    }
+  }
+
+  protected void suspend() {
+    if (isRunning.get()) {
+      ACQUISITION_MONITOR.lock();
+      try {
+        if (isRunning.get()) {
+          IS_WAITING.await();
+        }
+      } catch (InterruptedException e) {
+        Thread.currentThread().interrupt();
+        LOG.exceptionWhileExecutingBackoffStrategyMethod(e);
+      } finally {
         ACQUISITION_MONITOR.unlock();
       }
     }

@@ -20,7 +20,7 @@ import org.camunda.bpm.client.impl.ExternalTaskClientLogger;
 import org.camunda.bpm.client.interceptor.ClientRequestContext;
 import org.camunda.bpm.client.interceptor.ClientRequestInterceptor;
 
-import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 
 import static org.apache.http.HttpHeaders.AUTHORIZATION;
@@ -55,7 +55,7 @@ public class BasicAuthProvider implements ClientRequestInterceptor {
   }
 
   protected String encodeToBase64(String decodedString) {
-    byte[] stringAsBytes = decodedString.getBytes(Charset.defaultCharset());
+    byte[] stringAsBytes = decodedString.getBytes(StandardCharsets.ISO_8859_1);
 
     return Base64.getEncoder()
       .encodeToString(stringAsBytes);

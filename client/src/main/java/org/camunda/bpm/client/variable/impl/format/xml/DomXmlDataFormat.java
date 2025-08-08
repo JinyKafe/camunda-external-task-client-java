@@ -42,6 +42,7 @@ import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.dom.DOMResult;
 import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
+import javax.xml.XMLConstants;
 
 import org.camunda.bpm.client.impl.ExternalTaskClientLogger;
 import org.camunda.bpm.client.spi.DataFormat;
@@ -266,7 +267,23 @@ public class DomXmlDataFormat implements DataFormat {
   }
 
   public static TransformerFactory defaultTransformerFactory() {
-    return TransformerFactory.newInstance();
+    TransformerFactory factory = TransformerFactory.newInstance();
+    try {
+      factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+    } catch (Throwable ignore) {
+      // ignore
+    }
+    try {
+      factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
+    } catch (Throwable ignore) {
+      // ignore
+    }
+    try {
+      factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_STYLESHEET, "");
+    } catch (Throwable ignore) {
+      // ignore
+    }
+    return factory;
   }
 
   public static DocumentBuilderFactory defaultDocumentBuilderFactory() {
@@ -283,6 +300,50 @@ public class DomXmlDataFormat implements DataFormat {
 
     documentBuilderFactory.setIgnoringElementContentWhitespace(false);
     LOG.documentBuilderFactoryConfiguration("ignoringElementContentWhitespace", "false");
+
+    // Security hardening against XXE/DoS
+    try {
+      documentBuilderFactory.setXIncludeAware(false);
+      LOG.documentBuilderFactoryConfiguration("xIncludeAware", "false");
+    } catch (Throwable ignore) {
+      // ignore
+    }
+    try {
+      documentBuilderFactory.setExpandEntityReferences(false);
+      LOG.documentBuilderFactoryConfiguration("expandEntityReferences", "false");
+    } catch (Throwable ignore) {
+      // ignore
+    }
+    try {
+      documentBuilderFactory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+      LOG.documentBuilderFactoryConfiguration("featureSecureProcessing", "true");
+    } catch (Throwable ignore) {
+      // ignore
+    }
+    try {
+      documentBuilderFactory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+      LOG.documentBuilderFactoryConfiguration("disallow-doctype-decl", "true");
+    } catch (Throwable ignore) {
+      // ignore
+    }
+    try {
+      documentBuilderFactory.setFeature("http://xml.org/sax/features/external-general-entities", false);
+      LOG.documentBuilderFactoryConfiguration("external-general-entities", "false");
+    } catch (Throwable ignore) {
+      // ignore
+    }
+    try {
+      documentBuilderFactory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+      LOG.documentBuilderFactoryConfiguration("external-parameter-entities", "false");
+    } catch (Throwable ignore) {
+      // ignore
+    }
+    try {
+      documentBuilderFactory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
+      LOG.documentBuilderFactoryConfiguration("load-external-dtd", "false");
+    } catch (Throwable ignore) {
+      // ignore
+    }
 
     return documentBuilderFactory;
   }
